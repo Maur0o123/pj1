@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Boleta Plan #{{ suscripcion.id }}</title>
+    <style>
+        @page { size: A4; margin: 2cm; }
+        body { font-family: Arial, sans-serif; color: #333; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { margin: 0; color: #1a1a1a; }
+        .logo { font-size: 28px; font-weight: bold; margin-bottom: 10px; }
+        .info { margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .info p { margin: 5px 0; font-size: 14px; }
+        .info-left { float: left; width: 60%; }
+        .info-right { float: right; width: 40%; text-align: right; }
+        .clearfix { clear: both; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 14px; }
+        th { background-color: #f9f9f9; }
+        .text-right { text-align: right; }
+        .total { margin-top: 30px; float: right; width: 40%; }
+        .total p { font-size: 14px; margin: 5px 0; display: flex; justify-content: space-between; }
+        .total-final { font-size: 16px; font-weight: bold; border-top: 2px solid #333; padding-top: 10px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">Mi Gym App</div>
+        <h1>Comprobante de Suscripción</h1>
+    </div>
+
+    <div class="info">
+        <div class="info-left">
+            <p><strong>Cliente:</strong> {{ suscripcion.user.profile.nombre }} {{ suscripcion.user.profile.apellidos }}</p>
+            <p><strong>Email:</strong> {{ suscripcion.user.email }}</p>
+            <p><strong>RUT:</strong> {{ suscripcion.user.profile.rut }}</p>
+        </div>
+        <div class="info-right">
+            <p><strong>Nº Suscripción:</strong> {{ suscripcion.id }}</p>
+            <p><strong>Orden:</strong> {{ suscripcion.orden_compra }}</p>
+            <p><strong>Fecha Inicio:</strong> {{ suscripcion.fecha_inicio|date:"d/m/Y H:i" }}</p>
+            <p><strong>Vencimiento:</strong> {{ suscripcion.fecha_vencimiento|date:"d/m/Y" }}</p>
+        </div>
+        <div class="clearfix"></div>
+    </div>
+
+    <h3>Detalle del Plan</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Descripción</th>
+                <th>Duración</th>
+                <th class="text-right">Precio Neto</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Membresía: {{ suscripcion.plan.nombre }}</td>
+                <td>{{ suscripcion.plan.duracion_meses }} mes(es)</td>
+                <td class="text-right">${{ precio_neto|floatformat:0 }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="total">
+        <p>
+            <span>Monto Neto:</span>
+            <span>${{ precio_neto|floatformat:0 }}</span>
+        </p>
+        <p>
+            <span>IVA (19%):</span>
+            <span>${{ precio_iva|floatformat:0 }}</span>
+        </p>
+        <p class="total-final">
+            <span>TOTAL PAGADO:</span>
+            <span>${{ precio_total|floatformat:0 }}</span>
+        </p>
+    </div>
+</body>
+</html>

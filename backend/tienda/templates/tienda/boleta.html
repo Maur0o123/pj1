@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Boleta Pedido {{ pedido.id }}</title>
+    <style>
+        @page { size: A4; margin: 2cm; }
+        body { font-family: Helvetica, Arial, sans-serif; color: #333; font-size: 12px; line-height: 1.4; }
+        
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 15px; }
+        .header h1 { margin: 0; text-transform: uppercase; font-size: 20px; letter-spacing: 1px; }
+        .logo { font-size: 14px; color: #666; margin-top: 5px; font-weight: bold; }
+        
+        .info-section { width: 100%; margin-bottom: 20px; }
+        .info-box { width: 48%; float: left; vertical-align: top; }
+        .info-box.right { float: right; text-align: right; }
+        .info-title { font-weight: bold; text-transform: uppercase; font-size: 10px; color: #888; margin-bottom: 3px; border-bottom: 1px solid #eee; padding-bottom: 2px; display: block;}
+        
+        .clearfix { clear: both; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; table-layout: fixed; }
+        
+        th { background-color: #f8f8f8; border-bottom: 2px solid #ccc; padding: 8px 5px; text-align: left; font-weight: bold; font-size: 9px; text-transform: uppercase; }
+        td { border-bottom: 1px solid #eee; padding: 8px 5px; vertical-align: top; font-size: 10px; }
+        
+        .col-prod { width: 35%; }
+        .col-cant { width: 8%; text-align: center; }
+        .col-normal { width: 15%; text-align: right; color: #999; text-decoration: line-through; }
+        .col-desc { width: 10%; text-align: center; }
+        .col-final { width: 15%; text-align: right; font-weight: bold; }
+        .col-total { width: 17%; text-align: right; font-weight: bold; }
+
+        .product-name { word-wrap: break-word; overflow-wrap: break-word; }
+        
+        .discount-tag { color: #d9534f; font-weight: bold; }
+
+        .total-section { margin-top: 20px; float: right; width: 40%; border-top: 2px solid #333; padding-top: 10px; }
+        .total-row { display: flex; justify-content: space-between; font-size: 14px; font-weight: bold; margin-bottom: 5px; }
+        .total-amount { font-size: 18px; }
+        .sub-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; color: #555; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Comprobante de Compra</h1>
+        <div class="logo">Coup Fitness</div>
+    </div>
+
+    <div class="info-section">
+        <div class="info-box">
+            <span class="info-title">Datos del Cliente</span>
+            {{ pedido.user.profile.nombre }} {{ pedido.user.profile.apellidos }}<br>
+            {{ pedido.user.email }}<br>
+            RUT: {{ pedido.user.profile.rut }}
+        </div>
+        <div class="info-box right">
+            <span class="info-title">Detalles del Pedido</span>
+            <strong>Nº Orden:</strong> {{ pedido.orden_compra }}<br>
+            <strong>Fecha:</strong> {{ pedido.creado_en|date:"d/m/Y H:i" }}
+        </div>
+        <div class="clearfix"></div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th class="col-prod">Producto</th>
+                <th class="col-cant">Cant.</th>
+                <th class="col-normal">Precio Normal</th>
+                <th class="col-desc">Desc.</th>
+                <th class="col-final">Precio Final</th>
+                <th class="col-total">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items_tabla %}
+            <tr>
+                <td class="col-prod">
+                    <div class="product-name">{{ item.nombre }}</div>
+                </td>
+                <td class="col-cant">{{ item.cantidad }}</td>
+                
+                <td class="col-normal">
+                    {% if item.descuento > 0 %}
+                        ${{ item.precio_normal }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                
+                <td class="col-desc">
+                    {% if item.descuento > 0 %}
+                        <span class="discount-tag">-{{ item.descuento }}%</span>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
+                <td class="col-final">${{ item.precio_final }}</td>
+
+                <td class="col-total">${{ item.subtotal }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="clearfix"></div>
+
+    <div class="total-section">
+        <div class="sub-row">
+            <span>Monto Neto:</span>
+            <span>${{ neto_formateado }}</span>
+        </div>
+        <div class="sub-row">
+            <span>IVA (19%):</span>
+            <span>${{ iva_formateado }}</span>
+        </div>
+        <div class="total-row" style="margin-top: 10px; padding-top: 5px; border-top: 1px solid #ddd;">
+            <span>Total a Pagar:</span>
+            <span class="total-amount">${{ total_formateado }}</span>
+        </div>
+    </div>
+</body>
+</html>
